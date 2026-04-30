@@ -23,7 +23,10 @@ else:
         # FONCTION UTILITAIRE
 
 def charger_dataframe():
-    return pd.DataFrame(depenses)
+    dataframe=pd.DataFrame(depenses)
+    if not dataframe.empty:
+        dataframe["date"]=pd.to_datetime(dataframe["date"],format="%d/%m/%Y")
+    return dataframe
 
 def sauvegarder():
     with open("sauvegarde.json","w",encoding="utf-8") as save:
@@ -126,7 +129,7 @@ def total_par_categorie ():
         df=charger_dataframe()
         resultat= df.groupby('categorie',as_index=False)['montant'].sum()
         resultat.index=resultat.index + 1
-        print(resultat)
+        print(resultat.to_string(index=False))
 
 def depense_moyenne():
     if not depenses:
@@ -134,7 +137,7 @@ def depense_moyenne():
     else:
         df=charger_dataframe()
         resultat = df['montant'].mean()
-        print(f"La depense moyenne est de {resultat}")
+        print(f"La depense moyenne est de {resultat:.2f}")
 
 def depense_par_jour():
     if not depenses:
@@ -142,6 +145,7 @@ def depense_par_jour():
     else:
         df=charger_dataframe()
         resultat=df.groupby('date')['montant'].sum()
+        resultat.index=resultat.index.strftime("%d/%m/%Y")
         print(resultat)
 
 def graph_montant_par_categorie():
@@ -150,9 +154,12 @@ def graph_montant_par_categorie():
     else:
         df=charger_dataframe()
         data=df.groupby('categorie')['montant'].sum()
-        data.plot.bar()
+        data.sort_values().plot.bar()
         plt.title('Depenses par categorie')
         plt.ylabel('Montant')
+        plt.xlabel('Categorie')
+        plt.xticks(rotation =45)
+        plt.tight_layout()
         plt.show()
 
     
