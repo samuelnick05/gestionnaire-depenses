@@ -2,6 +2,8 @@ import json
 import os
 from datetime import datetime 
 import pandas as pd
+import matplotlib.pyplot as plt
+
 
 #liste pour stocker depenses
 
@@ -142,6 +144,18 @@ def depense_par_jour():
         resultat=df.groupby('date')['montant'].sum()
         print(resultat)
 
+def graph_montant_par_categorie():
+    if not depenses:
+        print("La liste des depenses est vide ")
+    else:
+        df=charger_dataframe()
+        data=df.groupby('categorie')['montant'].sum()
+        data.plot.bar()
+        plt.title('Depenses par categorie')
+        plt.ylabel('Montant')
+        plt.show()
+
+    
 
 
 #-----------MENU PRINCIPAL-------------------
@@ -156,6 +170,7 @@ print("-----Entrez 6 pour supprimer toutes les depenses-----")
 print("-----Entrez 7 pour afficher le total par categorie -----")
 print("-----Entrez 8 pour afficher la depense moyenne-----")
 print("-----Entrez 9 pour afficher les depenses par jour-----")
+print("-----Entrez 10 pour afficher le graphe des montants par categorie -----")
 print("-----Entrez 99 pour fermer le gestionnaire-----")
 
 
@@ -183,6 +198,8 @@ while True:
             depense_moyenne()
         elif(choix==9):
             depense_par_jour()
+        elif(choix==10):
+            graph_montant_par_categorie()
         elif(choix==99):
             sauvegarder()
             print("FIN")
